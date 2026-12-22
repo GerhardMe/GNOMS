@@ -61,11 +61,11 @@ return {
     force_reverse_video_cursor = false,
     selection_word_boundary = ' \t\n{}[]()"\'`.,;:!?',
     mouse_bindings = {
-        -- Normal selection completes and COPIES to Clipboard
+        -- Normal selection completes and COPIES to Clipboard; a plain click on a link opens it
         {
             event = {Up = {streak = 1, button = "Left"}},
             mods = "NONE",
-            action = act.CompleteSelection("Clipboard")
+            action = act.CompleteSelectionOrOpenLinkAtMouseCursor("Clipboard")
         },
         -- Shift+Left: if you were selecting, complete+copy; else open link
         {

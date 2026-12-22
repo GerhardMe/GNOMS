@@ -52,6 +52,38 @@ let
       "temp=$((temp / 1000))C" >> /var/log/sleep-trace.log
     sync /var/log/sleep-trace.log
   '';
+
+  # The Intel 8265 Bluetooth (btusb, ibt-12-16, USB 8087:0a2b) sometimes
+  # comes back from sleep half-initialised: "Reading supported features
+  # failed (-16)", hci0 stays DOWN and bluetoothd reports "No default
+  # controller available" (2026-12-14: dead since a Dec 10 resume).
+  # Reloading btusb after wake is too late: the kernel is still re-sending
+  # firmware on resume, the reload cuts it off and wedges the chip for good
+  # (2026-12-17: "Failed to send firmware data (-110)", BD address 00:00:..).
+  # So: unload btusb before sleep, so nothing touches the chip on resume;
+  # after wake, re-plug the USB device (authorized 0 -> 1) for a clean chip,
+  # then load btusb and restart bluetoothd.
+  # --no-block: a blocking systemctl from inside systemd-sleep can deadlock.
+  btResumeHook = pkgs.writeShellScript "bt-resume" ''
+    PATH=${pkgs.coreutils}/bin:${pkgs.kmod}/bin
+    case "$1" in
+      pre)
+        modprobe -r btusb
+        ;;
+      post)
+        for d in /sys/bus/usb/devices/*; do
+          [ "$(cat "$d/idVendor" 2>/dev/null)" = 8087 ] || continue
+          [ "$(cat "$d/idProduct" 2>/dev/null)" = 0a2b ] || continue
+          echo 0 > "$d/authorized"
+          sleep 1
+          echo 1 > "$d/authorized"
+        done
+        sleep 1
+        modprobe btusb
+        ${pkgs.systemd}/bin/systemctl --no-block restart bluetooth.service
+        ;;
+    esac
+  '';
 in {
 
   # ------------------------------------------------------------------------------------------
@@ -270,12 +302,13 @@ in {
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
+    # JACK apps: launch via `pw-jack <app>` (jack.enable is deprecated upstream)
   };
 
   # Bluetooth
   hardware.bluetooth.enable = true;
   hardware.bluetooth.powerOnBoot = true;
+  environment.etc."systemd/system-sleep/bt-resume".source = btResumeHook;
   environment.etc."wireplumber/bluetooth.lua.d/51-bluez-config.lua".text =
     "	bluez_monitor.properties = {\n		[\"bluez5.enable-sbc-xq\"] = true,\n		[\"bluez5.enable-msbc\"] = true,\n		[\"bluez5.enable-hw-volume\"] = true,\n		[\"bluez5.headset-roles\"] = \"[ hsp_hs hsp_ag hfp_hf hfp_ag ]\"\n	}\n";
 
@@ -578,6 +611,8 @@ in {
     dunst # notification daemon
     flameshot # screenshot app
     pavucontrol # Audio control
+    pipewire.jack # pw-jack wrapper for JACK apps
+    playerctl # MPRIS media control (pause on scrap)
     polkit_gnome # GUI for user auth
     networkmanagerapplet # nm-applet nm-connection-editor
     brightnessctl # Backlight brightness support

@@ -24,8 +24,8 @@ local color_good = "#00ff00"
 local color_degraded = "#ff7300"
 local color_bad = "#ff0000"
 
--- Helper to make a widget with icon and text
-local function icon_text(icon, widget)
+-- Helper to make a widget with icon and text; buttons (optional) cover both
+local function icon_text(icon, widget, buttons)
 	local iconbox =
 		wibox.widget(
 		{
@@ -38,7 +38,8 @@ local function icon_text(icon, widget)
 			iconbox,
 			widget,
 			layout = wibox.layout.fixed.horizontal,
-			spacing = 4
+			spacing = 4,
+			buttons = buttons
 		}
 	)
 end
@@ -261,15 +262,16 @@ gears.timer(
 )
 gears.timer.delayed_call(update_bluetooth)
 
-bluetooth:buttons(
+-- Set on the icon_text wrapper below so the icon is clickable too. On error
+-- (e.g. no controller) bluetuith exits at once; keep the popup open to show it.
+local bluetooth_buttons =
 	gears.table.join(
-		awful.button(
-			{},
-			1,
-			function()
-				awful.spawn(wez("bluetuith", {class = "popup"}), false)
-			end
-		)
+	awful.button(
+		{},
+		1,
+		function()
+			awful.spawn(wez("bluetuith || read -rp 'bluetuith failed, press enter to close'", {class = "popup"}), false)
+		end
 	)
 )
 
@@ -620,7 +622,7 @@ clock:buttons(
 			{},
 			1,
 			function()
-				awful.spawn("firefox --new-window https://calendar.google.com/calendar", false)
+				awful.spawn("firefox --new-window https://calendar.proton.me", false)
 			end
 		)
 	)
@@ -651,7 +653,7 @@ statusbar.widget = {
 	layout = wibox.layout.fixed.horizontal,
 	icon_text("", network),
 	sep(),
-	icon_text("", bluetooth),
+	icon_text("", bluetooth, bluetooth_buttons),
 	sep(),
 	icon_text("", volume),
 	sep(),

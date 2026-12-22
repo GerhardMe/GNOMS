@@ -244,6 +244,9 @@ globalkeys =
 			end
 
 			for _, c in ipairs(scrap_tag:clients()) do
+				if c.pid then
+					awful.spawn({home .. "/GNOMS/scripts/scrap-audio.sh", "unmute", tostring(c.pid)})
+				end
 				c:move_to_tag(s.selected_tag)
 				client.focus = c
 				c:raise()
@@ -321,8 +324,22 @@ clientkeys =
 			if should_scrap then
 				local scrap_tag = awful.tag.find_by_name(c.screen, "scrap")
 				if scrap_tag then
+					-- unmute before killing, so WirePlumber doesn't remember the
+					-- program as muted next time it starts
 					for _, cl in ipairs(scrap_tag:clients()) do
-						cl:kill()
+						if cl.pid then
+							awful.spawn.easy_async(
+								{home .. "/GNOMS/scripts/scrap-audio.sh", "unmute", tostring(cl.pid)},
+								function()
+									cl:kill()
+								end
+							)
+						else
+							cl:kill()
+						end
+					end
+					if c.pid then
+						awful.spawn({home .. "/GNOMS/scripts/scrap-audio.sh", "mute", tostring(c.pid)})
 					end
 					c:move_to_tag(scrap_tag)
 					return

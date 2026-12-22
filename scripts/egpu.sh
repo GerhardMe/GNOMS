@@ -97,13 +97,13 @@ if [[ $driver_dead -eq 0 ]]; then
     sleep "$detect_interval"
     t=0
     seen=0
-    while kill -0 "$pid" >/dev/null 2>&1 && (( $(echo "$t < $detect_seconds" | bc -l) )); do
+    while kill -0 "$pid" >/dev/null 2>&1 && awk "BEGIN { exit !($t < $detect_seconds) }"; do
       if uses_nvidia_pid "$pid"; then
         seen=1
         break
       fi
       sleep "$detect_interval"
-      t=$(echo "$t + $detect_interval" | bc)
+      t=$(awk "BEGIN { print $t + $detect_interval }")
     done
 
     if [[ $seen -eq 1 ]]; then

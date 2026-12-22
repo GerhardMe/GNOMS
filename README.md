@@ -44,6 +44,8 @@ Setting these up is where most people fall off Nix. Here you get them preconfigu
   the exact version of nixpkgs and home-manager the system is built from
   (`flake.lock`). Two machines with the same lock file build the same
   system; `reconfigure update` moves the pin forward when you decide to.
+  A few fast-moving packages (`fastOverlay` in `flake.nix`, currently
+  `claude-code`) come from nixpkgs `master` instead of `nixos-unstable`.
 - **[home-manager](https://nix-community.github.io/home-manager/)** — the
   same idea for your user: `nixos/home.nix` declares your programs, git
   identity, GTK theme, Firefox policies and user services. It runs as a

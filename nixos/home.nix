@@ -357,6 +357,17 @@ gtk = {
             Value = true;
             Status = "default";
           };
+          # WebGPU (off by default on Linux).
+          "dom.webgpu.enabled" = {
+            Value = true;
+            Status = "default";
+          };
+          # Its frames copied to the compositor rather than shared as
+          # dma-bufs: shared, a WebGPU canvas flashes black now and then.
+          "dom.webgpu.allow-present-without-readback" = {
+            Value = false;
+            Status = "default";
+          };
           # UI.
           "browser.theme.toolbar-theme" = {
             Value = 0;
