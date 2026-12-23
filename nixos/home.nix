@@ -417,6 +417,58 @@ gtk = {
             Value = true;
             Status = "default";
           };
+          # Tabs stay hidden until the sidebar button, last in the toolbar, is clicked.
+          "sidebar.visibility" = {
+            Value = "hide-sidebar";
+            Status = "default";
+          };
+          "sidebar.main.tools" = {
+            Value = "opentabs,bookmarks,aichat,history,syncedtabs,passwords";
+            Status = "default";
+          };
+          # The toolbar, left to right.
+          "browser.uiCustomization.state" = {
+            Value = builtins.toJSON {
+              placements = {
+                nav-bar = [
+                  "alltabs-button"
+                  "smartwindow-group-tabs-button"
+                  "ai-window-toggle"
+                  "reset-pbm-toolbar-button"
+                  "unified-extensions-button"
+                  "urlbar-container"
+                  "vertical-spacer"
+                  "forward-button"
+                  "back-button"
+                  "ublock0_raymondhill_net-browser-action"
+                  "jid1-mnnxcxisbpnsxq_jetpack-browser-action"
+                  "sidebar-button"
+                ];
+                unified-extensions-area = [
+                  "myallychou_gmail_com-browser-action"
+                  "78272b6fa58f4a1abaac99321d503a20_proton_me-browser-action"
+                ];
+                vertical-tabs = [ "tabbrowser-tabs" ];
+                TabsToolbar = [ ];
+                toolbar-menubar = [ "menubar-items" ];
+                PersonalToolbar = [ "import-button" "personal-bookmarks" ];
+                widget-overflow-fixed-list = [ ];
+              };
+              seen = [
+                "reset-pbm-toolbar-button"
+                "smartwindow-group-tabs-button"
+                "ai-window-toggle"
+                "developer-button"
+                "myallychou_gmail_com-browser-action"
+                "ublock0_raymondhill_net-browser-action"
+                "jid1-mnnxcxisbpnsxq_jetpack-browser-action"
+                "78272b6fa58f4a1abaac99321d503a20_proton_me-browser-action"
+              ];
+              currentVersion = 28;
+              newElementCount = 0;
+            };
+            Status = "default";
+          };
         };
       };
 
